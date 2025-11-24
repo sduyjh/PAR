@@ -1,0 +1,184 @@
+# Energy Optimized Vehicle Configuration
+# 能量优化的车辆配置文件
+#
+# 此配置文件定义了具有精确能耗模型的UAV和UGV参数
+
+# UAV配置（无人机）
+drones:
+  - ID: "UAV_001"
+    type: "quadcopter"
+    # 物理参数
+    mass: 5.0                    # 质量 (kg)
+    max_speed: 20.0              # 最大速度 (m/s) 
+    cruise_speed: 15.0           # 巡航速度 (m/s)
+    max_altitude: 500.0          # 最大高度 (m)
+    
+    # 电池参数
+    battery:
+      capacity: 360000.0         # 电池容量 (J)
+      voltage: 22.2              # 标称电压 (V)
+      max_discharge_rate: 50.0   # 最大放电倍率 (C)
+      min_soc: 0.15              # 最小SOC (15%)
+      charging_rate: 500.0       # 充电功率 (W)
+      
+    # 能耗参数
+    energy_model:
+      hover_power: 250.0         # 悬停功率 (W)
+      takeoff_power: 800.0       # 起飞功率 (W)
+      cruise_efficiency: 0.75    # 巡航效率
+      rotor_efficiency: 0.75     # 旋翼效率
+      
+    # 飞行阶段时长
+    flight_phases:
+      takeoff_duration: 30       # 起飞时长 (秒)
+      climb_duration: 50         # 爬升时长 (秒)
+      landing_duration: 20       # 降落时长 (秒)
+      
+  - ID: "UAV_002"
+    type: "quadcopter"
+    mass: 5.5
+    max_speed: 18.0
+    cruise_speed: 14.0
+    max_altitude: 400.0
+    
+    battery:
+      capacity: 400000.0         # 更大电池
+      voltage: 22.2
+      max_discharge_rate: 45.0
+      min_soc: 0.20              # 更保守的最小SOC
+      charging_rate: 450.0
+      
+    energy_model:
+      hover_power: 280.0         # 稍高的悬停功率(更重)
+      takeoff_power: 850.0
+      cruise_efficiency: 0.73
+      rotor_efficiency: 0.73
+      
+    flight_phases:
+      takeoff_duration: 35
+      climb_duration: 55
+      landing_duration: 25
+
+# UGV配置（无人地面车）
+ground_vehicles:
+  - ID: "UGV_001"
+    type: "rover"
+    # 物理参数
+    mass: 20.0                   # 质量 (kg)
+    max_speed: 10.0              # 最大速度 (m/s)
+    cruise_speed: 5.0            # 巡航速度 (m/s)
+    
+    # 电池参数
+    battery:
+      capacity: 1000000.0        # 电池容量 (J) - 1MJ
+      voltage: 48.0              # 标称电压 (V)
+      max_discharge_rate: 20.0   # 最大放电倍率 (C)
+      min_soc: 0.25              # 最小SOC (25%)
+      charging_input_power: 2000.0  # 充电输入功率 (W)
+      
+    # 能耗参数
+    energy_model:
+      idle_power: 50.0           # 空闲功率 (W)
+      moving_base_power: 100.0   # 移动基础功率 (W)
+      motor_efficiency: 0.85     # 电机效率
+      rolling_resistance: 0.015  # 滚动阻力系数
+      
+    # 充电板配置
+    charging_pads:
+      number: 2                  # 充电板数量
+      output_power: 500.0        # 每板输出功率 (W)
+      charging_efficiency: 0.90  # 充电效率
+      simultaneous_uavs: 2       # 同时充电UAV数
+      
+  - ID: "UGV_002" 
+    type: "rover_heavy"
+    mass: 25.0                   # 更重的UGV
+    max_speed: 8.0
+    cruise_speed: 4.0
+    
+    battery:
+      capacity: 1500000.0        # 更大电池 - 1.5MJ
+      voltage: 48.0
+      max_discharge_rate: 15.0
+      min_soc: 0.30              # 更保守的最小SOC
+      charging_input_power: 2500.0
+      
+    energy_model:
+      idle_power: 60.0
+      moving_base_power: 120.0
+      motor_efficiency: 0.83
+      rolling_resistance: 0.018
+      
+    charging_pads:
+      number: 3                  # 更多充电板
+      output_power: 600.0        # 更高输出功率
+      charging_efficiency: 0.88
+      simultaneous_uavs: 3
+
+# 充电站配置
+charging_stations:
+  - ID: 0
+    location:
+      x: 0.0
+      y: 0.0
+    type: "depot"
+    max_power: 5000.0            # 最大功率 (W)
+    charging_modes:
+      - "fast"
+      - "normal"
+      - "trickle"
+    max_vehicles: 4              # 最大同时充电车辆数
+    
+  - ID: 1
+    location:
+      x: 1000.0
+      y: 1000.0
+    type: "field_station"
+    max_power: 3000.0
+    charging_modes:
+      - "normal"
+      - "trickle"
+    max_vehicles: 2
+    
+  - ID: 2
+    location:
+      x: -1000.0
+      y: 1000.0
+    type: "emergency"
+    max_power: 2000.0
+    charging_modes:
+      - "fast"                   # 紧急充电站只提供快充
+    max_vehicles: 1
+
+# 能量管理策略
+energy_management:
+  # 预警阈值
+  thresholds:
+    low_battery_warning: 0.30   # 30% 警告
+    critical_battery: 0.15       # 15% 危急
+    emergency_return: 0.10       # 10% 紧急返回
+    
+  # 充电策略
+  charging_strategy:
+    prefer_mode: "normal"        # 优先使用普通充电
+    fast_charge_threshold: 0.20 # SOC<20%时使用快充
+    trickle_threshold: 0.90     # SOC>90%时使用涓流
+    
+  # 路径优化
+  path_optimization:
+    enable_energy_saving: true   # 启用节能模式
+    max_detour_factor: 1.2      # 最大绕路系数
+    speed_optimization: true     # 速度优化
+    
+  # 任务分配
+  task_allocation:
+    consider_battery: true       # 考虑电量状态
+    min_reserve_energy: 0.20    # 最小预留能量 (20%)
+    balance_workload: true      # 平衡工作负载
+
+# 环境参数
+environment:
+  air_density: 1.225            # 空气密度 (kg/m³)
+  gravity: 9.81                 # 重力加速度 (m/s²)
+  wind_speed: 5.0               # 平均风速 (m/s)
+  temperature: 25.0             # 环境温度 (°C)

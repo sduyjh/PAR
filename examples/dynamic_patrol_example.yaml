@@ -1,0 +1,257 @@
+# Dynamic Patrol Example Configuration
+# 动态巡逻示例配置文件
+#
+# 本示例展示如何配置支持动态任务发现和重规划的巡逻任务
+
+# 初始任务点（静态）
+static_tasks:
+  - id: 1
+    location: [100, 100]
+    priority: 2
+    duration: 120
+    type: "patrol"
+    
+  - id: 2
+    location: [200, 150]
+    priority: 2
+    duration: 120
+    type: "patrol"
+    
+  - id: 3
+    location: [150, 250]
+    priority: 3
+    duration: 180
+    type: "inspection"
+    
+  - id: 4
+    location: [-100, 100]
+    priority: 2
+    duration: 120
+    type: "patrol"
+    
+  - id: 5
+    location: [-150, -50]
+    priority: 2
+    duration: 120
+    type: "patrol"
+
+# 动态任务生成规则
+dynamic_tasks:
+  enabled: true
+  discovery_range: 500          # 发现范围（米）
+  discovery_probability: 0.3    # 发现概率
+  
+  # 可能发现的任务类型
+  task_types:
+    - type: "discovered_poi"
+      priority_range: [2, 4]    # 优先级范围
+      duration_range: [60, 180] # 持续时间范围（秒）
+      deadline_factor: 10        # 截止时间 = 发现时间 + duration * factor
+      
+    - type: "emergency"
+      priority_range: [4, 5]
+      duration_range: [30, 60]
+      deadline_factor: 5
+      
+    - type: "anomaly"
+      priority_range: [3, 4]
+      duration_range: [90, 150]
+      deadline_factor: 8
+
+# 重规划配置
+replanning:
+  # 触发条件
+  triggers:
+    new_task_threshold: 3        # 新任务数阈值
+    energy_threshold: 0.25       # 能量阈值（25%）
+    time_threshold: 60           # 时间阈值（秒）
+    distance_threshold: 100      # 距离阈值（米）
+    periodic_enabled: true       # 启用周期性重规划
+    periodic_interval: 300       # 周期间隔（秒）
+    
+  # 滚动重规划
+  rolling:
+    enabled: true
+    horizon: 600                 # 时间窗口（秒）
+    update_interval: 60          # 更新间隔（秒）
+    
+  # 优化设置
+  optimization:
+    use_gurobi: true             # 使用Gurobi优化
+    time_limit: 2                # 优化时间限制（秒）
+    gap_tolerance: 0.01          # 优化间隙容差
+
+# 冲突管理
+conflict_management:
+  safety_distance: 50            # 安全距离（米）
+  time_horizon: 600              # 预测时间范围（秒）
+  
+  # 冲突解决策略
+  resolution:
+    path_adjustment: true        # 路径调整
+    task_reassignment: true      # 任务重分配
+    temporal_adjustment: true    # 时序调整
+    priority_based: true         # 基于优先级
+
+# 任务调度策略
+scheduling:
+  strategy: "hybrid"             # 可选: fifo, priority, deadline, distance, energy, hybrid
+  
+  # 负载均衡
+  load_balancing:
+    enabled: true
+    max_imbalance: 0.3          # 最大不平衡度（30%）
+    rebalance_interval: 180     # 重平衡间隔（秒）
+    
+  # 任务分配权重
+  allocation_weights:
+    distance: 0.3               # 距离权重
+    energy: 0.3                 # 能量权重
+    workload: 0.2               # 工作负载权重
+    priority: 0.2               # 优先级权重
+
+# 车辆配置
+vehicles:
+  uavs:
+    count: 3
+    discovery_enabled: true      # UAV可以发现新任务
+    
+    # UAV#1
+    - id: 1
+      initial_position: [0, 0]
+      speed: 15                  # m/s
+      battery: 360                # kJ
+      discovery_sensors:
+        - type: "camera"
+          range: 200
+          fov: 60                 # 视场角（度）
+        - type: "thermal"
+          range: 150
+          fov: 45
+          
+    # UAV#2
+    - id: 2
+      initial_position: [100, 0]
+      speed: 18
+      battery: 400
+      discovery_sensors:
+        - type: "camera"
+          range: 250
+          fov: 70
+          
+    # UAV#3
+    - id: 3
+      initial_position: [-100, 0]
+      speed: 12
+      battery: 300
+      discovery_sensors:
+        - type: "lidar"
+          range: 300
+          fov: 360
+          
+  ugvs:
+    count: 1
+    
+    # UGV#1
+    - id: 101
+      initial_position: [0, 0]
+      speed: 5                    # m/s
+      battery: 1000               # kJ
+      charging_capability: true
+      charging_pads: 2
+
+# 充电站
+charging_stations:
+  - id: 1
+    location: [0, 0]
+    type: "depot"
+    capacity: 4
+    
+  - id: 2
+    location: [200, 200]
+    type: "field"
+    capacity: 2
+    
+  - id: 3
+    location: [-200, 200]
+    type: "field"
+    capacity: 2
+
+# 监控设置
+monitoring:
+  log_level: "info"              # debug, info, warning, error
+  statistics_interval: 30        # 统计输出间隔（秒）
+  
+  # 性能指标
+  metrics:
+    - "task_completion_rate"
+    - "average_response_time"
+    - "system_utilization"
+    - "energy_efficiency"
+    - "conflict_rate"
+    - "replanning_frequency"
+    
+  # 告警设置
+  alerts:
+    low_battery_threshold: 0.2
+    task_deadline_warning: 60    # 提前60秒警告
+    high_conflict_rate: 0.1       # 冲突率>10%警告
+
+# 仿真设置
+simulation:
+  duration: 3600                 # 仿真时长（秒）
+  time_step: 1                   # 时间步长（秒）
+  random_seed: 42                # 随机种子（可重复实验）
+  
+  # 事件生成
+  events:
+    enabled: true
+    
+    # 随机任务生成
+    random_tasks:
+      enabled: true
+      rate: 0.05                 # 每秒生成概率
+      area: [-500, -500, 500, 500] # [xmin, ymin, xmax, ymax]
+      
+    # 随机障碍物
+    random_obstacles:
+      enabled: false
+      rate: 0.01
+      duration_range: [60, 300]
+      
+    # 车辆故障
+    vehicle_failures:
+      enabled: false
+      rate: 0.001
+      recovery_time: 300
+
+# 输出设置
+output:
+  results_dir: "results/dynamic/"
+  
+  # 输出文件
+  files:
+    - type: "solution"
+      format: "json"
+      filename: "solution.json"
+      
+    - type: "statistics"
+      format: "csv"
+      filename: "statistics.csv"
+      
+    - type: "events"
+      format: "log"
+      filename: "events.log"
+      
+    - type: "trajectories"
+      format: "kml"
+      filename: "trajectories.kml"
+      
+  # 可视化
+  visualization:
+    enabled: true
+    real_time: false
+    speed_factor: 10             # 10倍速播放
+    show_discovery_range: true
+    show_conflicts: true
+    show_task_status: true

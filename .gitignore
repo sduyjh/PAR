@@ -1,0 +1,41 @@
+# Build directories
+build/
+cmake-build-*/
+Release/
+Debug/
+
+# Gurobi license (contains private credentials)
+gurobi.lic
+*.lic
+
+# IDE files
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# Compiled files
+*.o
+*.obj
+*.exe
+*.out
+*.app
+
+# CMake
+CMakeCache.txt
+CMakeFiles/
+cmake_install.cmake
+Makefile
+
+# Output files
+*.dat
+*.log
+*.sol
+trash.out
+LKH_output.dat
+FixedHPP.*
+
+# OS files
+.DS_Store
+Thumbs.db
